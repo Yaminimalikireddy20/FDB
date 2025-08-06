@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seat Management</title>
+    <link rel="stylesheet" href="../../static/css/admin_styles.css">
+</head>
+<body>
+<header>
+    <h1>Railway Management</h1>
+    <a href="/alogout" class="logout-btn">Logout</a>
+    <h3>{{ error }}</h3>
+</header>
+<div class="main-container">
+    {% include 'Admin/sidebar.html' %}
+    <div class="container">
+        <h1>View Seat Details</h1>
+
+<hr>
+
+<h2>Seat List</h2>
+        {% if seats|length > 0 %}
+        <table>
+    <thead>
+    <tr>
+        <th>Seat ID</th>
+        <th>Seat Number</th>
+        <th>Class</th>
+        <th>Price</th>
+        <th>Train ID</th>
+
+    </tr>
+    </thead>
+    <tbody>
+    {% for seat in seats %}
+        <tr>
+            <td>{{ seat[0] }}</td>
+            <td>{{ seat[1] }}</td>
+            <td>{{ seat[2] }}</td>
+            <td>{{ seat[3] }}</td>
+            <td>{{ seat[4] }}</td>
+            </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+        {% elif seats|length == 0 %}
+        <p>No seats information available</p>
+        {% endif %}
+    </div>
+
+</div>
+
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeEditModal()">&times;</span>
+            <h2>Edit Seat</h2>
+            <form id="editForm" action="/edit_seat" method="POST">
+                <div class="form-row">
+                    <label for="editSeatId">Seat ID:</label>
+                    <input type="number" id="editSeatId" name="seat_id" readonly><br><br>
+                </div>
+                <div class="form-row">
+                    <label for="editSeatNumber">Seat Number:</label>
+                    <input type="text" id="editSeatNumber" name="seat_number" required><br><br>
+                </div>
+                <div class="form-row">
+                    <label for="editClass">Class:</label>
+                    <input type="text" id="editClass" name="class" required><br><br>
+                </div>
+                <div class="form-row">
+                    <label for="editPrice">Price:</label>
+                    <input type="number" step="0.01" id="editPrice" name="price" required><br><br>
+                </div>
+                <div class="form-row">
+                    <label for="editTrainId">Train ID:</label>
+                    <select id="editTrainId" name="train_id" required>
+                        {% for train in trains %}
+                            <option value="{{ train[0] }}">{{ train[1] }}</option>
+                        {% endfor %}
+                    </select><br><br>
+                </div>
+                <button type="submit">Update Seat</button>
+            </form>
+        </div>
+    </div>
+
+
+<script>
+    // Get modal element
+    var modal = document.getElementById("editModal");
+    var closeModal = document.getElementsByClassName("close")[0];
+
+    // Get all the edit buttons
+    var editButtons = document.querySelectorAll(".editBtn");
+
+    // When an edit button is clicked
+    editButtons.forEach(function(button) {
+        button.addEventListener("click", function() {
+            // Get seat details from the button's data attributes
+            var seatId = button.getAttribute("data-id");
+            var seatNumber = button.getAttribute("data-numOfStops");
+            var classType = button.getAttribute("data-distance");
+            var price = button.getAttribute("data-startStation");
+            var trainId = button.getAttribute("data-endStation");
+
+            // Populate the modal fields with seat data
+            document.getElementById("editSeatId").value = seatId;
+            document.getElementById("editSeatNumber").value = seatNumber;
+            document.getElementById("editClass").value = classType;
+            document.getElementById("editPrice").value = price;
+            document.getElementById("editTrainId").value = trainId;
+
+            // Show the modal
+            modal.style.display = "block";
+        });
+    });
+
+    // Close the modal when the user clicks the "x"
+    closeModal.onclick = function() {
+        modal.style.display = "none";
+    }
+
+    // Close the modal if the user clicks outside the modal
+    window.onclick = function(event) {
+        if (event.target == modal) {
+            modal.style.display = "none";
+        }
+    }
+</script>
+<script>
+    // JavaScript to handle sidebar submenu toggle
+    document.getElementById('train-link').addEventListener('click', function() {
+        const submenu = document.getElementById('train-submenu');
+        submenu.style.display = submenu.style.display === 'block' ? 'none' : 'block';
+    });
+
+    // JavaScript to handle card clicks and redirect to the "Train" section
+    function goToTrainSection() {
+        // Scroll to the "Trains" section or show it if it's collapsed
+        document.querySelector('.sidebar').scrollIntoView({ behavior: 'smooth' });
+        // Optionally, you can trigger a highlight on the 'Trains' link if you want
+        document.querySelector('.sidebar a:nth-child(2)').style.backgroundColor = '#34495e';
+    }
+</script>
+<script>
+    // JavaScript to handle sidebar submenu toggle
+    document.getElementById('employee-link').addEventListener('click', function() {
+        const submenu = document.getElementById('employee-submenu');
+        submenu.style.display = submenu.style.display === 'block' ? 'none' : 'block';
+    });
+
+    // JavaScript to handle card clicks and redirect to the "Train" section
+    function goToTrainSection() {
+        // Scroll to the "Trains" section or show it if it's collapsed
+        document.querySelector('.sidebar').scrollIntoView({ behavior: 'smooth' });
+        // Optionally, you can trigger a highlight on the 'Trains' link if you want
+        document.querySelector('.sidebar a:nth-child(2)').style.backgroundColor = '#34495e';
+    }
+</script>
+
+</body>
+</html>

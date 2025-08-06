@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Station Management</title>
+    <link rel="stylesheet" href="../../static/css/admin_styles.css">
+</head>
+<style>
+    .flash-message-container {
+        position: fixed;
+        top: 100px; /* Distance from the top of the page */
+        left: 60%;
+        transform: translateX(-50%); /* Center horizontally */
+        z-index: 1050; /* Ensure it's above other content */
+        width: 100%;
+        max-width: 500px; /* Optional: Limit the width */
+    }
+</style>
+<body>
+<header>
+    <h1>Railway Management</h1>
+    <a href="/alogout" class="logout-btn">Logout</a>
+    <h3>{{ error }}</h3>
+</header>
+<div class="flash-message-container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="alert alert-{{ messages[0][0] }} text-center">
+                {{ messages[0][1] }}
+            </div>
+        {% endif %}
+    {% endwith %}
+</div>
+<div class="main-container">
+    {% include 'Admin/sidebar.html' %}
+    <div class="container">
+        <h1>Add Station</h1>
+        <form action="/add_stations" method="POST">
+            <div class="form-row">
+                <label for="name">Station Name:</label>
+                <input type="text" id="name" name="name" required>
+            </div>
+            <div class="form-row">
+                <label for="address">Address:</label>
+                <input type="text" id="address" name="address" required>
+            </div>
+            <div class="form-row">
+                <label for="city">City:</label>
+                <input type="text" id="city" name="city" required>
+            </div>
+            <div class="form-row">
+                <label for="state">State:</label>
+                <input type="text" id="state" name="state" required>
+            </div>
+            <div class="form-row">
+                <label for="country">Country:</label>
+                <input type="text" id="country" name="country" required>
+            </div>
+            <div class="form-row">
+                <label for="zipcode">Zip Code:</label>
+                <input type="text" id="zipcode" name="zipcode" required>
+            </div>
+            <button type="submit">Add Station</button>
+        </form>
+        <hr>
+        <h2>Station List</h2>
+        {% if stations|length > 0 %}
+        <table>
+            <thead>
+            <tr>
+                <th>Station ID</th>
+                <th>Name</th>
+                <th>Address</th>
+                <th>City</th>
+                <th>State</th>
+                <th>Country</th>
+                <th>Zip Code</th>
+                <th>Edit</th>
+                <th>Delete</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for station in stations %}
+                <tr>
+                    <td>{{ station[0] }}</td>
+                    <td>{{ station[1] }}</td>
+                    <td>{{ station[2] }}</td>
+                    <td>{{ station[3] }}</td>
+                    <td>{{ station[4] }}</td>
+                    <td>{{ station[5] }}</td>
+                    <td>{{ station[6] }}</td>
+                    <td>
+                        <button onclick="openEditModal({{ station[0] }}, '{{ station[1] }}', '{{ station[2] }}', '{{ station[3] }}', '{{ station[4] }}', '{{ station[5] }}', '{{ station[6] }}')">Edit</button>
+                    </td>
+                    <td>
+                        <button onclick="openDeleteModal({{ station[0] }}, '{{ station[1] }}')">Delete</button>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% elif stations|length == 0 %}
+            <p>No stations available</p>
+        {% endif %}
+
+        <!-- Edit Station Modal -->
+        <div id="myModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeModal()">&times;</span>
+                <h2>Edit Station</h2>
+                <form id="editForm" action="/edit_stations" method="POST">
+                    <div class="form-row">
+                        <label for="editStationId">Station Id:</label>
+                        <input type="text" id="editStationId" name="station_id" readonly>
+                    </div>
+                    <div class="form-row">
+                        <label for="editName">Station Name:</label>
+                        <input type="text" id="editName" name="name" required readonly>
+                    </div>
+                    <div class="form-row">
+                        <label for="editAddress">Address:</label>
+                        <input type="text" id="editAddress" name="address" required>
+                    </div>
+                    <div class="form-row">
+                        <label for="editCity">City:</label>
+                        <input type="text" id="editCity" name="city" required>
+                    </div>
+                    <div class="form-row">
+                        <label for="editState">State:</label>
+                        <input type="text" id="editState" name="state" required>
+                    </div>
+                    <div class="form-row">
+                        <label for="editCountry">Country:</label>
+                        <input type="text" id="editCountry" name="country" required>
+                    </div>
+                    <div class="form-row">
+                        <label for="editZipcode">Zip Code:</label>
+                        <input type="text" id="editZipcode" name="zipcode" required>
+                    </div>
+                    <button type="submit">Update Station</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Delete Confirmation Modal -->
+        <div id="deleteModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeDeleteModal()">&times;</span>
+                <h2>Confirm Deletion</h2>
+                <p>Are you sure you want to delete station <span id="deleteStationName"></span>?</p>
+                <form id="deleteForm" action="/delete_station" method="POST">
+                    <input type="hidden" id="deleteStationId" name="station_id">
+                    <button type="submit">Yes, Delete</button>
+                    <button type="button" onclick="closeDeleteModal()">Cancel</button>
+                </form>
+            </div>
+        </div>
+
+        <script>
+            function openEditModal(stationId, name, address, city, state, country, zipcode) {
+                document.getElementById("editStationId").value = stationId;
+                document.getElementById("editName").value = name;
+                document.getElementById("editAddress").value = address;
+                document.getElementById("editCity").value = city;
+                document.getElementById("editState").value = state;
+                document.getElementById("editCountry").value = country;
+                document.getElementById("editZipcode").value = zipcode;
+                document.getElementById("myModal").style.display = "block";
+            }
+
+            function closeModal() {
+                document.getElementById("myModal").style.display = "none";
+            }
+
+            function openDeleteModal(stationId, stationName) {
+                document.getElementById("deleteStationId").value = stationId;
+                document.getElementById("deleteStationName").innerText = stationName;
+                document.getElementById("deleteModal").style.display = "block";
+            }
+
+            function closeDeleteModal() {
+                document.getElementById("deleteModal").style.display = "none";
+            }
+
+            window.onclick = function(event) {
+                var editModal = document.getElementById("myModal");
+                var deleteModal = document.getElementById("deleteModal");
+                if (event.target == editModal) {
+                    closeModal();
+                }
+                if (event.target == deleteModal) {
+                    closeDeleteModal();
+                }
+            }
+        </script>
+
+    </div>
+</div>
+<script>
+    // JavaScript to handle sidebar submenu toggle
+    document.getElementById('train-link').addEventListener('click', function() {
+        const submenu = document.getElementById('train-submenu');
+        submenu.style.display = submenu.style.display === 'block' ? 'none' : 'block';
+    });
+
+    // JavaScript to handle card clicks and redirect to the "Train" section
+    function goToTrainSection() {
+        // Scroll to the "Trains" section or show it if it's collapsed
+        document.querySelector('.sidebar').scrollIntoView({ behavior: 'smooth' });
+        // Optionally, you can trigger a highlight on the 'Trains' link if you want
+        document.querySelector('.sidebar a:nth-child(2)').style.backgroundColor = '#34495e';
+    }
+</script>
+<script>
+    // JavaScript to handle sidebar submenu toggle
+    document.getElementById('employee-link').addEventListener('click', function() {
+        const submenu = document.getElementById('employee-submenu');
+        submenu.style.display = submenu.style.display === 'block' ? 'none' : 'block';
+    });
+
+    // JavaScript to handle card clicks and redirect to the "Train" section
+    function goToTrainSection() {
+        // Scroll to the "Trains" section or show it if it's collapsed
+        document.querySelector('.sidebar').scrollIntoView({ behavior: 'smooth' });
+        // Optionally, you can trigger a highlight on the 'Trains' link if you want
+        document.querySelector('.sidebar a:nth-child(2)').style.backgroundColor = '#34495e';
+    }
+</script>
+</body>
+</html>

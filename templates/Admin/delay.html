@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delay Management</title>
+    <link rel="stylesheet" href="../../static/css/admin_styles.css">
+</head>
+<body>
+<header>
+    <h1>Railway Management</h1>
+    <a href="/alogout" class="logout-btn">Logout</a>
+    <h3>{{ error }}</h3>
+</header>
+<div class="main-container">
+    {% include 'Admin/sidebar.html' %}
+    <div class="container">
+
+        <hr>
+    <h1>Delay List</h1>
+        {% if delays|length > 0 %}
+        <table>
+    <thead>
+    <tr>
+        <th>Delay ID</th>
+        <th>Schedule ID</th>
+        <th>Duration</th>
+        <th>Reason</th>
+
+
+    </tr>
+    </thead>
+    <tbody>
+    {% for delay in delays %}
+        <tr>
+            <td>{{ delay[0] }}</td>
+            <td>{{ delay[1] }}</td>
+            <td>{{ delay[2] }}</td>
+            <td>{{ delay[3] }}</td>
+
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+        {% elif delays|length == 0 %}
+        <p>No delays available</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Edit Delay Modal -->
+<div id="editModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeEditModal()">&times;</span>
+        <h2>Edit Delay</h2>
+        <form id="editForm" action="/edit_delay" method="POST">
+            <input type="hidden" id="editDelayId" name="delay_id">
+
+            <label for="editScheduleId">Schedule ID:</label>
+            <input type="number" id="editScheduleId" name="schedule_id" required readonly>
+
+            <label for="editDuration">Duration:</label>
+            <input type="time" id="editDuration" name="duration" required>
+
+            <label for="editReason">Reason:</label>
+            <textarea id="editReason" name="reason" required></textarea>
+
+            <button type="submit">Update Delay</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openEditModal(delayId, scheduleId, duration, reason) {
+        document.getElementById("editDelayId").value = delayId;
+        document.getElementById("editScheduleId").value = scheduleId;
+        document.getElementById("editDuration").value = duration;
+        document.getElementById("editReason").value = reason;
+
+        document.getElementById("editModal").style.display = "block";
+    }
+
+    function closeEditModal() {
+        document.getElementById("editModal").style.display = "none";
+    }
+
+    // Close the modal if the user clicks anywhere outside of the modal
+    window.onclick = function(event) {
+        var modal = document.getElementById("editModal");
+        if (event.target == modal) {
+            modal.style.display = "none";
+        }
+    }
+</script>
+<script>
+    // JavaScript to handle sidebar submenu toggle
+    document.getElementById('train-link').addEventListener('click', function() {
+        const submenu = document.getElementById('train-submenu');
+        submenu.style.display = submenu.style.display === 'block' ? 'none' : 'block';
+    });
+
+    // JavaScript to handle card clicks and redirect to the "Train" section
+    function goToTrainSection() {
+        // Scroll to the "Trains" section or show it if it's collapsed
+        document.querySelector('.sidebar').scrollIntoView({ behavior: 'smooth' });
+        // Optionally, you can trigger a highlight on the 'Trains' link if you want
+        document.querySelector('.sidebar a:nth-child(2)').style.backgroundColor = '#34495e';
+    }
+</script>
+<script>
+    // JavaScript to handle sidebar submenu toggle
+    document.getElementById('employee-link').addEventListener('click', function() {
+        const submenu = document.getElementById('employee-submenu');
+        submenu.style.display = submenu.style.display === 'block' ? 'none' : 'block';
+    });
+
+    // JavaScript to handle card clicks and redirect to the "Train" section
+    function goToTrainSection() {
+        // Scroll to the "Trains" section or show it if it's collapsed
+        document.querySelector('.sidebar').scrollIntoView({ behavior: 'smooth' });
+        // Optionally, you can trigger a highlight on the 'Trains' link if you want
+        document.querySelector('.sidebar a:nth-child(2)').style.backgroundColor = '#34495e';
+    }
+</script>
+</body>
+
+</html>

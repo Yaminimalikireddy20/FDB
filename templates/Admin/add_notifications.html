@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/html">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Train Details</title>
+    <link rel="stylesheet" href="../../static/css/admin_styles.css">
+</head>
+<body>
+
+<header>
+    <h1>Railway Management</h1>
+    <a href="/alogout" class="logout-btn">Logout</a>
+    <h3>{{ error }}</h3>
+</header>
+<div class="main-container">
+    {% include 'Admin/sidebar.html' %}
+    <div class="container">
+        <form action="/add_notifications" method="POST">
+
+            <div class="form-row">
+                <label for="noti_description">Notification Description:</label>
+                <input type="text" id="noti_description" name="noti_description" required><br><br>
+            </div>
+            <div class="form-item">
+                <label for="user_id">USER ID:</label>
+                <select id="user_id" name="user_id" required>
+                    <option value="">Select User</option>
+                    {% for user in users %}
+                        <option value="{{ user[0] }}">{{ user[0] }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit">Submit</button>
+        </form>
+
+
+        <hr>
+        {% if notifications|length > 0 %}
+            <h2>Notificatons List</h2>
+            <table border="1">
+                <thead>
+                <tr>
+                    <th>Notification Id</th>
+                    <th>Description </th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Admin Id</th>
+                    <th>User Id</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for notification in notifications %}
+                    <tr>
+                        <td>{{ notification[0] }}</td>
+                        <td>{{ notification[1] }}</td>
+                        <td>{{ notification[2] }}</td>
+                        <td>{{ notification[3] }}</td>
+                        <td>{{ notification[4] }}</td>
+                        <td>{{ notification[5] }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    // JavaScript to handle sidebar submenu toggle
+    document.getElementById('train-link').addEventListener('click', function() {
+        const submenu = document.getElementById('train-submenu');
+        submenu.style.display = submenu.style.display === 'block' ? 'none' : 'block';
+    });
+
+    // JavaScript to handle card clicks and redirect to the "Train" section
+    function goToTrainSection() {
+        // Scroll to the "Trains" section or show it if it's collapsed
+        document.querySelector('.sidebar').scrollIntoView({ behavior: 'smooth' });
+        // Optionally, you can trigger a highlight on the 'Trains' link if you want
+        document.querySelector('.sidebar a:nth-child(2)').style.backgroundColor = '#34495e';
+    }
+</script>
+<script>
+    // JavaScript to handle sidebar submenu toggle
+    document.getElementById('employee-link').addEventListener('click', function() {
+        const submenu = document.getElementById('employee-submenu');
+        submenu.style.display = submenu.style.display === 'block' ? 'none' : 'block';
+    });
+
+    // JavaScript to handle card clicks and redirect to the "Train" section
+    function goToTrainSection() {
+        // Scroll to the "Trains" section or show it if it's collapsed
+        document.querySelector('.sidebar').scrollIntoView({ behavior: 'smooth' });
+        // Optionally, you can trigger a highlight on the 'Trains' link if you want
+        document.querySelector('.sidebar a:nth-child(2)').style.backgroundColor = '#34495e';
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Shifts Management</title>
+    <link rel="stylesheet" href="../../static/css/admin_styles.css">
+</head>
+<style>
+    .flash-message-container {
+        position: fixed;
+        top: 100px; /* Distance from the top of the page */
+        left: 60%;
+        transform: translateX(-50%); /* Center horizontally */
+        z-index: 1050; /* Ensure it's above other content */
+        width: 100%;
+        max-width: 500px; /* Optional: Limit the width */
+    }
+</style>
+<body>
+<header>
+    <h1>Railway Management</h1>
+    <a href="/alogout" class="logout-btn">Logout</a>
+    <h3>{{ error }}</h3>
+</header>
+<div class="flash-message-container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="alert alert-{{ messages[0][0] }} text-center">
+                {{ messages[0][1] }}
+            </div>
+        {% endif %}
+    {% endwith %}
+</div>
+<div class="main-container">
+    {% include 'Admin/sidebar.html' %}
+    <div class="container">
+    <form action="/assignemployee_shifts" method="POST">
+    <div class="form-row">
+    <label for="employeeId">Employee Id:</label>
+    <select id="employee_id" name="employee_id" required>
+        <option value="">Select Employee</option>
+        {% for active_employee in active_employees %}
+            <option value="{{ active_employee[0] }}">{{ active_employee[0] }}</option>
+        {% endfor %}
+    </select>
+    </div>
+    <div class="form-row">
+    <label for="shiftId">Shift Id:</label>
+    <select id="shift_id" name="shift_id" required>
+        <option value="">Select Shift</option>
+        {% for shift in shifts %}
+            <option value="{{ shift[0] }}">{{ shift[0] }}</option>
+        {% endfor %}
+    </select>
+    </div>
+    <button type="submit">Add Shift</button>
+</form>
+
+
+<hr>
+        {% if employee_shifts|length > 0 %}
+<h2>Employee Shifts List</h2>
+
+    <table>
+        <thead>
+        <tr>
+            <th>Employee Id</th>
+            <th>Employee Name</th>
+            <th>Shift Id</th>
+            <th>Shift Name</th>
+            <th>Edit</th>
+            <th>Delete</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for employee_shift in employee_shifts %}
+            <tr>
+                <td>{{ employee_shift[0] }}</td>
+                <td>{{ employee_shift[1] }}</td>
+                <td>{{ employee_shift[3] }}</td>
+                <td>{{ employee_shift[2] }}</td>
+                <td><button class="editBtn" data-shift-id="{{ employee_shift[3] }}" data-id="{{ employee_shift[0] }}" data-emp-name="{{ employee_shift[1] }}" data-shift-name="{{ employee_shift[2]}}">Edit</button></td>
+                <td><button onclick="openDeleteModal({{ employee_shift[3] }})">Delete</button></td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+        {% else %}
+            <p>No available.</p>
+        {% endif %}
+
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div id="editModal" class="modal">
+    <div class="modal-content">
+        <span class="close">&times;</span>
+        <h2>Edit Shift</h2>
+        <form id="editForm" action="/editemployee_shifts" method="POST">
+            <div class="form-row">
+                <label for="editEmployeeId">Employee Id:</label>
+                <input type="number" id="editEmployeeId" name="editEmployeeId" readonly>
+            </div>
+            <div class="form-row">
+                <label for="editEmployeeName">Employee Name:</label>
+                <input type="text" id="editEmployeeName" name="editEmployeeName" readonly>
+            </div>
+            <div class="form-row">
+                <label for="editShiftId">Shift Id:</label>
+                <select id="editShiftId" name="editShiftId" required>
+                    <option value="">Select Shift</option>
+                    {% for shift in shifts %}
+                        <option value="{{ shift[0] }}">{{ shift[0] }}</option>
+                    {% endfor %}
+
+                </select><br>
+            </div>
+
+
+            <button type="submit">Update</button>
+        </form>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeDeleteModal()">&times;</span>
+        <h2>Confirm Deletion</h2>
+        <p>Are you sure you want to delete shift <span id="deleteShiftName"></span>?</p>
+        <form id="deleteForm" action="/deleteemployee_shifts" method="POST">
+            <input type="hidden" id="deleteShiftId" name="shift_id">
+            <button type="submit">Yes, Delete</button>
+            <button type="button" onclick="closeDeleteModal()">Cancel</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Modal functionality for editing shifts
+    var modal = document.getElementById("editModal");
+    var closeModal = document.getElementsByClassName("close")[0];
+    var editButtons = document.querySelectorAll(".editBtn");
+
+    // Open the modal and populate the fields with data from the clicked button
+    editButtons.forEach(function(button) {
+        button.addEventListener("click", function() {
+            var empid = button.getAttribute("data-id");
+            var empname = button.getAttribute("data-emp-name");
+            var shiftId = button.getAttribute("data-shift-id");
+
+            document.getElementById("editEmployeeId").value = empid;
+            document.getElementById("editEmployeeName").value = empname;
+            document.getElementById("editShiftId").value = shiftId;
+
+            modal.style.display = "block";
+        });
+    });
+
+    closeModal.onclick = function() {
+        modal.style.display = "none";
+    }
+
+    window.onclick = function(event) {
+        if (event.target == modal) {
+            modal.style.display = "none";
+        }
+    }
+</script>
+<script>
+    // JavaScript for Delete Modal
+    function openDeleteModal(shiftId) {
+        document.getElementById("deleteShiftId").value = shiftId;
+        document.getElementById("deleteModal").style.display = "block";
+    }
+
+    function closeDeleteModal() {
+        document.getElementById("deleteModal").style.display = "none";
+    }
+
+    window.onclick = function(event) {
+        var deleteModal = document.getElementById("deleteModal");
+        if (event.target == deleteModal) {
+            closeDeleteModal();
+        }
+    }
+</script>
+<script>
+    // JavaScript to handle sidebar submenu toggle
+    document.getElementById('train-link').addEventListener('click', function() {
+        const submenu = document.getElementById('train-submenu');
+        submenu.style.display = submenu.style.display === 'block' ? 'none' : 'block';
+    });
+
+    // JavaScript to handle card clicks and redirect to the "Train" section
+    function goToTrainSection() {
+        // Scroll to the "Trains" section or show it if it's collapsed
+        document.querySelector('.sidebar').scrollIntoView({ behavior: 'smooth' });
+        // Optionally, you can trigger a highlight on the 'Trains' link if you want
+        document.querySelector('.sidebar a:nth-child(2)').style.backgroundColor = '#34495e';
+    }
+</script>
+<script>
+    // JavaScript to handle sidebar submenu toggle
+    document.getElementById('employee-link').addEventListener('click', function() {
+        const submenu = document.getElementById('employee-submenu');
+        submenu.style.display = submenu.style.display === 'block' ? 'none' : 'block';
+    });
+
+    // JavaScript to handle card clicks and redirect to the "Train" section
+    function goToTrainSection() {
+        // Scroll to the "Trains" section or show it if it's collapsed
+        document.querySelector('.sidebar').scrollIntoView({ behavior: 'smooth' });
+        // Optionally, you can trigger a highlight on the 'Trains' link if you want
+        document.querySelector('.sidebar a:nth-child(2)').style.backgroundColor = '#34495e';
+    }
+</script>
+</body>
+</html>

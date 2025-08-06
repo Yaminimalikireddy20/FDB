@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Train Details</title>
+    <link rel="stylesheet" href="../../static/css/admin_styles.css">
+</head>
+<style>
+    .flash-message-container {
+        position: fixed;
+        top: 100px; /* Distance from the top of the page */
+        left: 60%;
+        transform: translateX(-50%); /* Center horizontally */
+        z-index: 1050; /* Ensure it's above other content */
+        width: 100%;
+        max-width: 500px; /* Optional: Limit the width */
+    }
+</style>
+<body>
+<header>
+    <h1>Railway Management</h1>
+    <a href="/alogout" class="logout-btn">Logout</a>
+    <h3>{{ error }}</h3>
+</header>
+<div class="flash-message-container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="alert alert-{{ messages[0][0] }} text-center">
+                {{ messages[0][1] }}
+            </div>
+        {% endif %}
+    {% endwith %}
+</div>
+<div class="main-container">
+    {% include 'Admin/sidebar.html' %}
+    <div class="container">
+    <h1>Add Train Details</h1>
+
+    <form action="/add_train" method="POST">
+        <div class="form-row">
+        <label for="train_id">Train ID:</label>
+        <input type="text" id="train_id" name="train_id" required><br>
+        </div>
+
+        <div class="form-row">
+        <label for="train_name">Train Name:</label>
+        <input type="text" id="train_name" name="train_name" required><br>
+        </div>
+        <div class="form-row">
+        <label for="train_type">Train Type:</label>
+        <input type="text" id="train_type" name="train_type" required><br>
+        </div>
+        <div class="form-row">
+        <label for="train_capacity">Train Capacity:</label>
+        <input type="number" id="train_capacity" name="train_capacity" min="5" required><br>
+        </div>
+        <div class="form-row">
+        <label for="numOfCoaches">Number of Coaches:</label>
+        <input type="number" id="numOfCoaches" name="numOfCoaches"  min="1" required><br>
+        </div>
+
+        <button type="submit">Submit</button>
+    </form>
+
+    <hr>
+
+    <h2>Train List</h2>
+        {% if trains|length > 0 %}
+    <table>
+        <thead>
+        <tr>
+            <th>Train ID</th>
+            <th>Train Name</th>
+            <th>Train Type</th>
+            <th>Capacity</th>
+            <th>Number of Coaches</th>
+            <th>Admin ID</th>
+            <th>Edit</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for train in trains %}
+            <tr>
+                <td>{{ train[0] }}</td>
+                <td>{{ train[1] }}</td>
+                <td>{{ train[2] }}</td>
+                <td>{{ train[3] }}</td>
+                <td>{{ train[4] }}</td>
+                <td>{{ train[5] }}</td>
+                <td><button class="editBtn" data-id="{{ train[0] }}" data-name="{{ train[1] }}" data-type="{{ train[2] }}" data-capacity="{{ train[3] }}" data-coaches="{{ train[4] }}">
+                    Edit
+                </button></td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+        {% elif trains|length == 0 %}
+            <p>No trains available</p>
+        {% endif %}
+</div>
+</div>
+
+<div id="editModal" class="modal">
+    <div class="modal-content">
+        <span class="closeBtn">&times;</span>
+        <h2>Edit Train</h2>
+        <form id="editForm" action="/update_train" method="POST">
+            <div class="form-row">
+                <label for="edit_train_id">Train ID:</label>
+                <input type="text" id="edit_train_id" name="train_id" readonly><br>
+            </div>
+
+            <div class="form-row">
+                <label for="edit_train_name">Train Name:</label>
+                <input type="text" id="edit_train_name" name="train_name" required><br>
+            </div>
+            <div class="form-row">
+                <label for="edit_train_type">Train Type:</label>
+                <input type="text" id="edit_train_type" name="train_type" required readonly><br>
+            </div>
+            <div class="form-row">
+                <label for="edit_train_capacity">Train Capacity:</label>
+                <input type="number" id="edit_train_capacity" name="train_capacity" required readonly><br>
+            </div>
+            <div class="form-row">
+                <label for="edit_numOfCoaches">Number of Coaches:</label>
+                <input type="number" id="edit_numOfCoaches" name="numOfCoaches" required><br>
+            </div>
+
+            <button type="submit">Update Train</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Get the modal and close button
+    const modal = document.getElementById("editModal");
+    const closeBtn = document.querySelector(".closeBtn");
+
+    // Get all the edit buttons
+    const editButtons = document.querySelectorAll(".editBtn");
+
+    // When the user clicks on the edit button, open the modal and populate the form
+    editButtons.forEach(button => {
+        button.addEventListener("click", function() {
+            // Get the train details from the button's data attributes
+            const trainId = this.getAttribute("data-id");
+            const trainName = this.getAttribute("data-name");
+            const trainType = this.getAttribute("data-type");
+            const trainCapacity = this.getAttribute("data-capacity");
+            const numOfCoaches = this.getAttribute("data-coaches");
+
+            // Populate the modal form with the existing train details
+            document.getElementById("edit_train_id").value = trainId;
+            document.getElementById("edit_train_name").value = trainName;
+            document.getElementById("edit_train_type").value = trainType;
+            document.getElementById("edit_train_capacity").value = trainCapacity;
+            document.getElementById("edit_numOfCoaches").value = numOfCoaches;
+
+            // Show the modal
+            modal.style.display = "block";
+        });
+    });
+
+    // When the user clicks on the close button, close the modal
+    closeBtn.addEventListener("click", function() {
+        modal.style.display = "none";
+    });
+
+    // When the user clicks anywhere outside the modal, close it
+    window.addEventListener("click", function(event) {
+        if (event.target === modal) {
+            modal.style.display = "none";
+        }
+    });
+</script>
+<script>
+    // JavaScript to handle sidebar submenu toggle
+    document.getElementById('train-link').addEventListener('click', function() {
+        const submenu = document.getElementById('train-submenu');
+        submenu.style.display = submenu.style.display === 'block' ? 'none' : 'block';
+    });
+
+    // JavaScript to handle card clicks and redirect to the "Train" section
+    function goToTrainSection() {
+        // Scroll to the "Trains" section or show it if it's collapsed
+        document.querySelector('.sidebar').scrollIntoView({ behavior: 'smooth' });
+        // Optionally, you can trigger a highlight on the 'Trains' link if you want
+        document.querySelector('.sidebar a:nth-child(2)').style.backgroundColor = '#34495e';
+    }
+</script>
+<script>
+    // JavaScript to handle sidebar submenu toggle
+    document.getElementById('employee-link').addEventListener('click', function() {
+        const submenu = document.getElementById('employee-submenu');
+        submenu.style.display = submenu.style.display === 'block' ? 'none' : 'block';
+    });
+
+    // JavaScript to handle card clicks and redirect to the "Train" section
+    function goToTrainSection() {
+        // Scroll to the "Trains" section or show it if it's collapsed
+        document.querySelector('.sidebar').scrollIntoView({ behavior: 'smooth' });
+        // Optionally, you can trigger a highlight on the 'Trains' link if you want
+        document.querySelector('.sidebar a:nth-child(2)').style.backgroundColor = '#34495e';
+    }
+</script>
+
+</body>
+</html>
